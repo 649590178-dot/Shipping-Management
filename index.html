@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>外贸包裹物流追踪看板</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">LT</div>
+        <div>
+          <h1>物流追踪看板</h1>
+          <p>Freight Tracking Center</p>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="主导航">
+        <button class="nav-item active">总览看板</button>
+        <button class="nav-item">包裹录入</button>
+        <button class="nav-item">货代渠道</button>
+        <button class="nav-item">异常预警</button>
+      </nav>
+
+      <section class="sync-card">
+        <span class="pulse"></span>
+        <div>
+          <strong>模拟实时同步中</strong>
+          <p>每 12 秒刷新一次物流状态</p>
+        </div>
+      </section>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">外贸订单履约中心</p>
+          <h2>客户包裹物流全链路追踪</h2>
+        </div>
+        <div class="top-actions">
+          <button id="syncNowBtn" class="secondary-btn">立即同步</button>
+          <button id="openFormBtn" class="primary-btn">新增包裹</button>
+        </div>
+      </header>
+
+      <section class="metrics-grid" aria-label="物流指标">
+        <article class="metric-card">
+          <p>总包裹数</p>
+          <strong id="totalPackages">0</strong>
+          <span>已录入所有单号</span>
+        </article>
+        <article class="metric-card warning">
+          <p>运输中</p>
+          <strong id="inTransitPackages">0</strong>
+          <span>正在跨境流转</span>
+        </article>
+        <article class="metric-card danger">
+          <p>异常 / 延误</p>
+          <strong id="exceptionPackages">0</strong>
+          <span>需要业务负责人跟进</span>
+        </article>
+        <article class="metric-card success">
+          <p>已签收</p>
+          <strong id="deliveredPackages">0</strong>
+          <span>客户已收货</span>
+        </article>
+      </section>
+
+      <section class="workspace-grid">
+        <form id="shipmentForm" class="panel form-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Shipment Entry</p>
+              <h3>录入包裹信息</h3>
+            </div>
+            <button type="reset" class="text-btn">清空</button>
+          </div>
+
+          <div class="form-grid">
+            <label>客户名字<input name="customer" placeholder="例如：Alice Smith" required /></label>
+            <label>运单号<input name="trackingNo" placeholder="例如：YT20260529001" required /></label>
+            <label>商品名称<input name="product" placeholder="例如：LED Desk Lamp" required /></label>
+            <label>包裹件数<input name="pieces" type="number" min="1" value="1" required /></label>
+            <label>目的国家<input name="country" placeholder="例如：United States" required /></label>
+            <label>业务负责人<input name="owner" placeholder="例如：张三" required /></label>
+            <label>合作货代
+              <select name="forwarder" required>
+                <option value="Jacky">Jacky</option>
+                <option value="深灿">深灿</option>
+              </select>
+            </label>
+            <label>查询网址<input name="trackingUrl" type="url" placeholder="将按货代自动生成" readonly /></label>
+          </div>
+
+          <label class="full-width">备注<textarea name="note" rows="3" placeholder="可填写客户要求、清关资料、异常说明等"></textarea></label>
+
+          <button class="primary-btn submit-btn" type="submit">保存并同步到看板</button>
+        </form>
+
+        <section class="panel filters-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Control Center</p>
+              <h3>筛选与搜索</h3>
+            </div>
+          </div>
+          <div class="filter-stack">
+            <label>关键词搜索<input id="searchInput" placeholder="客户 / 单号 / 国家 / 负责人" /></label>
+            <label>物流状态
+              <select id="statusFilter">
+                <option value="all">全部状态</option>
+                <option value="待揽收">待揽收</option>
+                <option value="运输中">运输中</option>
+                <option value="清关中">清关中</option>
+                <option value="派送中">派送中</option>
+                <option value="已签收">已签收</option>
+                <option value="异常延误">异常延误</option>
+              </select>
+            </label>
+            <label>货代渠道
+              <select id="forwarderFilter">
+                <option value="all">全部货代</option>
+              </select>
+            </label>
+          </div>
+        </section>
+      </section>
+
+      <section class="panel table-panel">
+        <div class="panel-heading table-heading">
+          <div>
+            <p class="eyebrow">Live Dashboard</p>
+            <h3>物流单号汇总看板</h3>
+          </div>
+          <p id="lastSyncTime" class="sync-time">尚未同步</p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>客户</th>
+                <th>运单号</th>
+                <th>商品</th>
+                <th>件数</th>
+                <th>国家</th>
+                <th>负责人</th>
+                <th>货代</th>
+                <th>当前状态</th>
+                <th>最近轨迹</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="shipmentTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
